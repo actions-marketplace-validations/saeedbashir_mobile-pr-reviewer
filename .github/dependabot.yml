@@ -9,3 +9,8 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # Pinned on purpose: the prebuilt grammars in tree-sitter-wasms 0.1.13
+      # were built with tree-sitter 0.20.8, and newer runtimes refuse them
+      # (see src/parse.ts). Update both together, by hand.
+      - dependency-name: web-tree-sitter
