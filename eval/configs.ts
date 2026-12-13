@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
 import { allTokens } from "../src/cost.js";
 import { keepFindingRange } from "../src/diff.js";
-import { ground, quotedLinesInFile, retryMessage } from "../src/grounding.js";
+import { ground, quotedLinesInFile, retryMessage, ruleCheckError } from "../src/grounding.js";
 import { renderFiles, systemPromptB0, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
 import { RULES, rulesFor } from "../src/rules.js";
 import {
@@ -227,7 +227,15 @@ async function reviewOnce(log: CallLog, files: ReviewFile[], rules: RuleId[], st
       g = g2;
     }
   }
-  return { passed, other, dropped: g.failed };
+  // Rule checks run last and are never retried (src/grounding.ts, ruleCheckError).
+  const dropped = [...g.failed];
+  const kept: ModelFinding[] = [];
+  for (const f of passed) {
+    const error = ruleCheckError(f, contents);
+    if (error) dropped.push({ finding: f, error });
+    else kept.push(f);
+  }
+  return { passed: kept, other, dropped };
 }
 
 /**
