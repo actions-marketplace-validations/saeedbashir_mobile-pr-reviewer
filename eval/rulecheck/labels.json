@@ -1,0 +1,67 @@
+{
+  "labeller": "Claude (Opus 5.5), in the session that ran the check",
+  "labelled_at": "2026-12-13T15:42:23.965Z",
+  "note": "Labels are Claude's, not a person's (docs/new-project-check-labelling-change.md). Written before a blind second labelling was read.",
+  "labels": [
+    {
+      "key": "ae4cdcf383531d0b23cf1c90357434ebeb6a75532ea8160e223e850b041e8c21",
+      "rule": "ERR-SWALLOWED",
+      "repo": "ralph/Spotifly",
+      "target": "ralph/Spotifly#212",
+      "file": "Spotifly/Views/LoggedInToolbars.swift",
+      "line": 221,
+      "label": "true",
+      "reason": "A server write (following a playlist) inside a button action; try? drops the failure, with no log and no message, while nearby actions handle theirs."
+    },
+    {
+      "key": "2391789f45ced55fd68d74e8171737fbf55c2bbb23e1f6fce7470066184be1b7",
+      "rule": "ERR-SWALLOWED",
+      "repo": "firetower-cloud/firetower",
+      "target": "firetower-cloud/firetower#308",
+      "file": "desktop/src/ui/schedules/Review.tsx",
+      "line": 127,
+      "label": "true",
+      "reason": "The request helper throws on any refused response; the async click handler has no try/catch and the app has no global rejection handler, so a refused approval is dropped silently. Desktop app, not mobile, but within the rule."
+    },
+    {
+      "key": "4194a2147d6b13f7340cb84db8a23bfff658aa9a8e4b28bdf4b8c06f7a927264",
+      "rule": "ERR-SWALLOWED",
+      "repo": "firetower-cloud/firetower",
+      "target": "firetower-cloud/firetower#307",
+      "file": "mobile/src/api/answering.ts",
+      "line": 93,
+      "label": "true",
+      "reason": "A React Query mutation answering a blocked agent, with no onError, no default mutation error handler and no read of the mutation error; a failed answer is dropped silently."
+    },
+    {
+      "key": "a98e052a84aa4c028057380e532fae248214e23ec43485b7ed4a18b16dad72a8",
+      "rule": "ERR-SWALLOWED",
+      "repo": "mylxsw/typeflux",
+      "target": "mylxsw/typeflux#290",
+      "file": "Apps/iOS/TypefluxIOS/ChatStore.swift",
+      "line": 98,
+      "label": "plausible",
+      "reason": "try? on the server sign-out call after local state is cleared; a comment shows the order is deliberate, and ignoring a failed logout request is a common best-effort choice, though the refresh token may stay valid."
+    },
+    {
+      "key": "5df04577d346a3c3467015be5f858fd6b9b2acb91d5b26cbab9c3c5c06affd9c",
+      "rule": "ERR-SWALLOWED",
+      "repo": "mylxsw/typeflux",
+      "target": "mylxsw/typeflux#290",
+      "file": "Apps/iOS/TypefluxIOS/ChatStore.swift",
+      "line": 468,
+      "label": "plausible",
+      "reason": "try? on clearing stored credentials when the session expires; the same call elsewhere is handled, but a failure here corrects itself at the next launch, when the expired session is rejected and cleared again."
+    },
+    {
+      "key": "b2ee5cf11c670f5f35687bdc1e14923310ed3eea7422416e33b1f5e6fcd61910",
+      "rule": "ERR-SWALLOWED",
+      "repo": "duckduckgo/apple-browsers",
+      "target": "duckduckgo/apple-browsers#5581",
+      "file": "macOS/DuckDuckGo/LoginItems/LoginItemsManager.swift",
+      "line": 85,
+      "label": "true",
+      "reason": "Disabling login items drops errors with try?, while the enable and restart paths log and report theirs; on uninstall and expiry paths a failed disable leaves the agent registered with no trace."
+    }
+  ]
+}
