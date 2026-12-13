@@ -27,7 +27,7 @@ Three facts constrain the design:
    - A call with no init event fails as `no-init`.
    - A call whose source does not match the mode fails as `auth-mismatch`. The expected values are `ANTHROPIC_API_KEY` in api-key mode and `none` in subscription mode.
    - The source is recorded with each call.
-   - **Only `none` with a local subscription login has been observed.** `ANTHROPIC_API_KEY` under `--bare`, and `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI, are expected values that have not been seen. If either is wrong, every call in that mode fails as `auth-mismatch`, which is not retried. Confirm both with the bare-mode reference run and one OAuth-token run before relying on them.
+   - **Only `none` with a local subscription login has been observed.** `ANTHROPIC_API_KEY` under `--bare`, and `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI, are expected values that have not been seen. If either is wrong, every call in that mode fails as `auth-mismatch`, which is not retried. Confirm both with the bare-mode reference run and one OAuth-token run before relying on them. *Update, 13 December 2026: `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI is now confirmed. Every review on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) since 28 November 2026 runs that way, and none failed as `auth-mismatch`. The API-key value is still unconfirmed.*
 4. **Both modes:**
    - The working directory is an empty temporary folder, never the checkout.
    - `--tools ""` and `--strict-mcp-config` are set.
