@@ -17,6 +17,20 @@ The four shipped rules almost never fire on ordinary pull requests: 1 finding in
 - **Pull requests:** 20 per project, merged from 1 July to 30 November 2026, in the same hash order. 100 in total.
 - The list and its hash are published in this page's change before the first review.
 
+**The list** ([eval/rulecheck/list-v030.json](../eval/rulecheck/list-v030.json), hash `586f194c3d611ac3d89f46ad2eac3ff5159a47b46856fd70a3b5dbf1e1159a94`):
+
+| Project | Kind | Stars | Licence |
+|---|---|---|---|
+| [mylxsw/typeflux](https://github.com/mylxsw/typeflux) | Swift (macOS app) | 424 | AGPL-3.0 |
+| [duckduckgo/apple-browsers](https://github.com/duckduckgo/apple-browsers) | Swift (iOS and macOS browsers) | 286 | Apache-2.0 |
+| [ralph/Spotifly](https://github.com/ralph/Spotifly) | Swift (Spotify client) | 192 | MIT |
+| [blinkbitcoin/blink-mobile](https://github.com/blinkbitcoin/blink-mobile) | React Native (wallet) | 199 | MIT |
+| [firetower-cloud/firetower](https://github.com/firetower-cloud/firetower) | React Native (Expo app in `mobile/`) | 175 | AGPL-3.0 |
+
+**Removed before any review:** jjjkkkjjj/Matft, a NumPy-like array library and not an app. Claude made this call, as the owner did for group 1; it is recorded in [eval/rulecheck/decisions.json](../eval/rulecheck/decisions.json) with group 1's decisions. The next Swift project in hash order, ralph/Spotifly, took its place. The list was generated with the new-project check's code at its last commit (`039eb60`), because that check's own guard refuses to run on later code.
+
+These five projects are added to the bug-fix test's exclusions, like group 1's.
+
 ## Running it
 
 - Configuration B1, the Action's default, with all nine rules, model `claude-sonnet-5-5`, effort medium, Claude Code CLI 2.1.341, the code of v0.2.1. One review per pull request.
