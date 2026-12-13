@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-13T10:41:13.690Z",
+  "cli_version": "2.1.341",
+  "mode": "subscription",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "cost_basis": "list",
+  "budget_cap_note": "The capped call's output tokens show whether the model had already done the work when the CLI stopped. Spend is limited by the harness's token cap and the process timeout.",
+  "cost_note": "total_cost_usd uses list prices",
+  "checks": [
+    {
+      "name": "result has the fields the wrapper reads",
+      "pass": true,
+      "detail": "turns 2, cost 0.005048"
+    },
+    {
+      "name": "the init event names the credential source the mode expects",
+      "pass": true,
+      "detail": "apiKeySource \"none\", expected \"none\""
+    },
+    {
+      "name": "no model other than the requested one is called",
+      "pass": true,
+      "detail": "models: claude-sonnet-5-5"
+    },
+    {
+      "name": "--max-budget-usd marks the run over budget (it is not a spend limit)",
+      "pass": true,
+      "detail": "budget-exceeded; output tokens already spent 52 (uncapped run: 52)"
+    },
+    {
+      "name": "process timeout stops the run",
+      "pass": true,
+      "detail": "timeout: killed after 3010 ms"
+    }
+  ]
+}

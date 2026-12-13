@@ -242,7 +242,8 @@ describe("harness end to end with a fake model", () => {
   let cleanFailures = 0;
   const fake: Runner = async (_args, stdin) => {
     const out = (s: string) => ({ exitCode: 0, stdout: s, stderr: "", timedOut: false });
-    if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in" })]));
+    // Anchored on the body line: a finding on the "{ [weak self]" line itself is dropped by the rule check (tested below).
+    if (stdin.includes("[weak self]")) return out(result([finding({ line_start: 5, line_end: 5, evidence: "self?.value = value" })]));
     if (stdin.includes("source.sink")) {
       if (stdin.includes("failed automatic checks")) return out(result([finding(), finding({ line_start: 5, line_end: 5, evidence: "self.value = value" })]));
       return out(result([finding({ line_start: 5, line_end: 5, evidence: "self.value = value" }), finding({ evidence: "self.value = nil, 0" })]));
@@ -339,7 +340,7 @@ describe("harness end to end with a fake model", () => {
         const confirmed = { confirmed: true, evidence: stdin.includes("[weak self]") ? "nothing like this" : "source.sink { value in", reason: "r" };
         return out(init + JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: confirmed }));
       }
-      if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in", explanation: "EXPLANATION-SENTINEL" })]));
+      if (stdin.includes("[weak self]")) return out(result([finding({ line_start: 5, line_end: 5, evidence: "self?.value = value", explanation: "EXPLANATION-SENTINEL" })]));
       if (stdin.includes("source.sink")) return out(result([finding({ explanation: "EXPLANATION-SENTINEL" })]));
       return out(result([]));
     };
@@ -358,6 +359,21 @@ describe("harness end to end with a fake model", () => {
     const s = scoreRun("C3", cases, r.outcomes, 1, ["SW-RETAIN-CYCLE"]);
     expect(s.perRule[0]!.recall?.value).toBe(1);
     expect(s.perRule[0]!.lookalikeFalsePositiveRate?.value).toBe(0);
+  });
+
+  it("drops a retain-cycle finding anchored on the [weak self] line, records why, and does not retry it", async () => {
+    let calls = 0;
+    const weakLine: Runner = async (_args, stdin) => {
+      calls++;
+      const out = (x: string) => ({ exitCode: 0, stdout: x, stderr: "", timedOut: false });
+      if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in" })]));
+      return out(result([]));
+    };
+    const r = await runHarness({ ...options(), runId: "weak", runner: weakLine, repeats: 1, concurrency: 1 });
+    const look = r.outcomes.find((o) => o.caseId.includes("look-1"))!;
+    expect(look.findings).toHaveLength(0);
+    expect(look.droppedGrounding.map((d) => d.error).join(" ")).toMatch(/rule check: line 4/);
+    expect(calls).toBe(3); // one call per case: no grounding retry for the dropped finding
   });
 
   it("keeps the meta needed to reproduce a score", async () => {

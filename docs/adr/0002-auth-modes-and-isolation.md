@@ -27,7 +27,7 @@ Three facts constrain the design:
    - A call with no init event fails as `no-init`.
    - A call whose source does not match the mode fails as `auth-mismatch`. The expected values are `ANTHROPIC_API_KEY` in api-key mode and `none` in subscription mode.
    - The source is recorded with each call.
-   - **Only `none` with a local subscription login has been observed.** `ANTHROPIC_API_KEY` under `--bare`, and `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI, are expected values that have not been seen. If either is wrong, every call in that mode fails as `auth-mismatch`, which is not retried. Confirm both with the bare-mode reference run and one OAuth-token run before relying on them.
+   - **Only `none` with a local subscription login has been observed.** `ANTHROPIC_API_KEY` under `--bare`, and `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI, are expected values that have not been seen. If either is wrong, every call in that mode fails as `auth-mismatch`, which is not retried. Confirm both with the bare-mode reference run and one OAuth-token run before relying on them. *Update, 13 December 2026: `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI is now confirmed. Every review on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) since 28 November 2026 runs that way, and none failed as `auth-mismatch`. The API-key value is still unconfirmed.*
 4. **Both modes:**
    - The working directory is an empty temporary folder, never the checkout.
    - `--tools ""` and `--strict-mcp-config` are set.
@@ -59,6 +59,8 @@ Reading the table:
 - **`--safe-mode`** adds one measurable thing: auto-memory is switched off. It is kept because it closes that path whatever the working folder.
 - **Skills are still listed** with `--safe-mode`, 16 of them. These numbers cannot say whether their descriptions reach the prompt: the two isolated variants list the same skills, so their equal token counts say nothing about skills. What is known is that no skill can run, since the model has no tools. This differs from the CLI help's description of `--safe-mode` and is recorded rather than assumed.
 - **An empty `CLAUDE_CONFIG_DIR`** loses the login on macOS. It was not tested with `CLAUDE_CODE_OAUTH_TOKEN`, because no token was generated.
+
+**Rerun on CLI 2.1.341 (13 December 2026):** all contract checks pass and the isolated variants still have no tools, MCP servers or memory ([contract](../../results/contract/contract-2.1.341.json), [isolation](../../results/isolation/probe-2.1.341.json)). 2.1.341 recognises `claude-sonnet-5-5` and reports a cost basis of `list`. The findings below are from 2.1.259.
 
 From the contract test (`results/contract/contract-2.1.259.json`, with redacted recordings in `eval/recorded/contract/`):
 

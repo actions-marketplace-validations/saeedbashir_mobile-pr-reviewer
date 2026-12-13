@@ -513,3 +513,10 @@ The owner approved both changes before any work on them. The cases came first, a
 - **A worked example in the rule did not help:** 2 of 3 again. It was removed, so v0.2.0 ships exactly the rule files the new-project check measured (`4c978a73…`).
 - **The comparison with v0.1.3 could not run:** the demo's subscription token hit its weekly usage limit. The failed review said only "cli-error", so the Action now logs the reason in the job log.
 - **The owner had agreed to release either way,** with the false alarm in the [results](results.md) and the changelog. Lesson: one demo run is not enough to call a release clean; the release check should be at least three runs.
+
+## 13 December 2026: a code check for the weak-self false alarm
+
+- **What:** after grounding, a SW-RETAIN-CYCLE finding is dropped when the first closure that opens on its anchored line captures `[weak self]` or `[unowned self]`. The rule never reports such a closure, and wording in the rule did not stop the model doing it (2 of 3 demo reviews, before and after a worked example). Observer lines are left alone (clause 8), and so is a line where a strong closure opens first. The drop is recorded with the dropped findings, and it is not retried, so the model cannot move the finding to another line.
+- **Checked on past data, with no model calls:** of 1,286 retain-cycle findings in earlier development runs, 1 was anchored on such a line, and it was a look-alike (`r4-observer-weak-timer`, the same shape as the demo). None of the labelled real-world findings starts that way except one labelled false, which the check keeps because a strong closure opens first on its line.
+- **Not yet measured on the demo:** that needs 3 demo reviews after the subscription limit resets.
+- **Demo check of v0.2.1** (`3973bf0`, with CLI 2.1.341 and the check), 13 December 2026 after the limit reset: 3 of 3 reviews caught the 3 planted bugs and the real cycle, and none posted on the safe timer. 0.134 USD. The demo pull requests first did not start because the demo's `main` had moved; a merge commit that kept the candidate fixed it.
