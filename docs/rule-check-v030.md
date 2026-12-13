@@ -51,3 +51,20 @@ For each of the five rules in development, decided per rule:
 The four shipped rules are reported but not gated by this check.
 
 Results are published whatever they are.
+
+## Result (13 December 2026)
+
+**No rule in development meets the bar, so none ships in v0.3.0.**
+
+- **Reviews:** all 100 pull requests reviewed, none failed. 22.35 USD at API prices (subscription).
+- **Findings:** 6 distinct, all ERR-SWALLOWED: 2 in Swift apps' sign-out and session code, 1 in a Spotify client, 1 in DuckDuckGo's login items, and 2 in firetower (one in its desktop app, one in its mobile app). The other four rules in development (SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, RN-SECRET-STORAGE) and the four shipped rules found nothing.
+- **Labels, by Claude, not by a person:** 2 true, 4 plausible, 0 false ([labels](../eval/rulecheck/labels.json)). ERR-SWALLOWED needed at least half true; it has a third.
+
+| Rule | Distinct findings | True | Plausible | False | Ships |
+|---|---|---|---|---|---|
+| ERR-SWALLOWED | 6 | 2 | 4 | 0 | No (2 of 6 true; needs at least half) |
+| SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, RN-SECRET-STORAGE | 0 | – | – | – | No (no findings) |
+
+**How the labels were made.** Claude labelled the six findings first and committed the labels (4 true, 2 plausible) before reading a second opinion. A separate Claude agent then labelled them blind, reading the code at each pull request's head with read-only GitHub calls, and gave 2 true and 4 plausible. It disagreed on two findings and cited facts the first labelling had not checked: in one app the state changes only after the server call succeeds, and the same best-effort pattern is used for similar actions; in the other the dropped error predates the pull request and is expected for items that were never registered. Claude checked both facts, found them correct, and revised both labels to plausible. Both label sets are in the labels file. The bar was fixed before the reviews; how to settle a disagreement between labellers was not, and the result follows the more cautious reading.
+
+**What it means.** The true findings were real: a refused approval and a failed answer to a blocked agent were both dropped without telling the user. But ERR-SWALLOWED also flags many deliberate best-effort calls, and its wording does not separate them. The other rules in development did not fire once in 100 ordinary pull requests, the same pattern as the shipped rules. Narrow rules for specific bugs rarely fire on everyday changes; that is now measured for all nine.
