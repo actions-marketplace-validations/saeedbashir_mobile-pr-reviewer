@@ -42,6 +42,7 @@ The candidate rules are registered for development only; the Action refuses them
 | dev-secret-B0-1 | RN-SECRET-STORAGE | B0 | Audited: one case was missed in every repeat because the change filter judged a finding by its first line only. Fixed in the filter (a022689) |
 | dev-all-B1-2 | all nine (four version 1, five in development) | B1 | Current. 200 cases × 3: 100% recall for every rule, no false positives, 0.5% flips. 20.30 USD |
 | dev-all-C3-2 | same | C3 | Current. 76 to 100% recall, no false positives. Its misses are two-file cases (main thread, SwiftUI ownership) whose evidence is in the other file. 36.76 USD |
+| dev-v030-B1-1 | all nine, as in v0.2.1 plus the five in development | B1 | Current, 13 December 2026, CLI 2.1.341. 224 cases × 1: 100% recall for every rule except SW-TASK-LIFETIME (7 of 8; the model found the eighth but quoted too little code for grounding), no false positives on look-alikes or clean diffs. 8.26 USD |
 
 These runs use the rule text after the sixth review (8765453). On 19 November two rules changed slightly after the seventh review (SW-SWIFTUI-OWNERSHIP's fix for clause 4, SW-RETAIN-CYCLE's `stop()` excuse); these runs were not repeated. B1 is better than C3 on these cases and costs about half as much, so B1 stays the default. A first attempt (dev-all-B1-1) was stopped part-way when the review's fixes changed the rule files, and discarded.
 

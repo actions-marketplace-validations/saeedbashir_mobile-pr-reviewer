@@ -520,3 +520,10 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Checked on past data, with no model calls:** of 1,286 retain-cycle findings in earlier development runs, 1 was anchored on such a line, and it was a look-alike (`r4-observer-weak-timer`, the same shape as the demo). None of the labelled real-world findings starts that way except one labelled false, which the check keeps because a strong closure opens first on its line.
 - **Not yet measured on the demo:** that needs 3 demo reviews after the subscription limit resets.
 - **Demo check of v0.2.1** (`3973bf0`, with CLI 2.1.341 and the check), 13 December 2026 after the limit reset: 3 of 3 reviews caught the 3 planted bugs and the real cycle, and none posted on the safe timer. 0.134 USD. The demo pull requests first did not start because the demo's `main` had moved; a merge commit that kept the candidate fixed it.
+
+## 13 December 2026: rule check for v0.3.0
+
+- **Development run** of all nine rules on 224 cases: no false positives, recall 100% except SW-TASK-LIFETIME 7 of 8. 8.26 USD.
+- **Real code:** group 2 of the new-project check's selection (never run before), 100 pull requests, all nine rules. 6 findings, all ERR-SWALLOWED, labelled 2 true and 4 plausible. No rule met the bar, so v0.3.0 is not released. 22.35 USD. [Write-up](rule-check-v030.md).
+- **Labelling:** Claude's first labels (4 true) were committed before a blind second labelling by another Claude agent (2 true). The second cited facts the first had missed; after checking them, the first labels were revised. Lesson: a single labeller misses context that changes the label; read the called function and the surrounding pattern before calling a dropped error a bug.
+- **Lesson for the rules:** narrow rules rarely fire on everyday pull requests, now measured for all nine. ERR-SWALLOWED fires but cannot tell deliberate best-effort calls from real bugs. Making it say "report only when the failure leaves the user believing it succeeded" is a candidate change, to be tested on new data.
