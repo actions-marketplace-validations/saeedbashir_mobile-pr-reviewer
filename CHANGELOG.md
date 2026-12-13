@@ -2,6 +2,11 @@
 
 **Versions:** 0.x releases are experimental. 1.0.0 will come once the rules are shown to find real bugs on code they were not tuned on. Every release stays available, so a workflow pinned to any of them keeps working.
 
+## Unreleased
+
+- **Claude Code CLI 2.1.341** (was 2.1.259). The contract test and the isolation probe were rerun on it ([contract](results/contract/contract-2.1.341.json), [isolation](results/isolation/probe-2.1.341.json)): the review call still has no tools, no MCP servers and no memory, only the requested model is called, and `--max-budget-usd` and the timeout behave as before. This CLI knows the price of `claude-sonnet-5-5`, so its own cost estimate is now usable; the Action still computes cost from token counts.
+- `actions/setup-node` v7 inside the Action (was v5).
+
 ## v0.2.0, 13 December 2026
 
 Still experimental. **Not v1.0.0:** the [new-project check](docs/new-project-check.md#result) ended as "unclear".

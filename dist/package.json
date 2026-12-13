@@ -3,6 +3,6 @@
   "private": true,
   "description": "Runtime dependency of the bundled Action: the pinned Claude Code CLI only.",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.259"
+    "@anthropic-ai/claude-code": "2.1.341"
   }
 }
