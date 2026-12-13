@@ -2,7 +2,7 @@
 
 **Versions:** 0.x releases are experimental. 1.0.0 will come once the rules are shown to find real bugs on code they were not tuned on. Every release stays available, so a workflow pinned to any of them keeps working.
 
-## v0.2.0, 7 December 2026
+## v0.2.0, 13 December 2026
 
 Still experimental. **Not v1.0.0:** the [new-project check](docs/new-project-check.md#result) ended as "unclear".
 
@@ -16,6 +16,8 @@ Still experimental. **Not v1.0.0:** the [new-project check](docs/new-project-che
   - **The finding was labelled by Claude, not by a person**, by the owner's decision ([dated change](docs/new-project-check-labelling-change.md)).
   - The rules almost never fired, so this says little about their accuracy. It says nothing about purchases, effect cleanup or retain cycles, which had no findings.
   - The bar for v1.0.0 needed at least 5 findings, most of them true.
+- **Known false alarm:** on the demo pull request, 4 of 6 reviews also flagged a safe `[weak self]` timer next to a real retain cycle, in a comment that says no change is needed. The real bugs were caught every time. It is not known whether v0.1.3 does the same ([details](docs/results.md)).
+- **Failed reviews now log why** (for example, a usage limit or an expired token) in the job log. The public check still says only that the review could not complete.
 - The other three rules are the same as in v0.1.3.
 - **Limit:** a very large pull request is only partly reviewed, so bugs in the files left out can be missed.
 
