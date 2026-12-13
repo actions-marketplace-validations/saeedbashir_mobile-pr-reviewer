@@ -393,6 +393,21 @@ describe("action: a review", () => {
     expect(r.posted).toBe(0);
     expect(check(gh)).toMatchObject({ conclusion: "neutral" });
   });
+
+  it("logs the CLI's reason for a failed review, and keeps it out of the check", async () => {
+    const gh = fakeGitHub();
+    const expired: Runner = async () => ({
+      exitCode: 1,
+      stdout: init + JSON.stringify({ type: "result", subtype: "success", is_error: true, result: "OAuth token has expired" }),
+      stderr: "",
+      timedOut: false,
+    });
+    const lines: string[] = [];
+    const r = await runAction({ env: await env(), cwd: repo, fetch: gh.fetchImpl, runner: expired, log: (m) => lines.push(m) });
+    expect(r.outcome).toBe("failed");
+    expect(lines.join("\n")).toContain("OAuth token has expired");
+    expect(JSON.stringify(check(gh))).not.toContain("OAuth token has expired");
+  });
 });
 
 describe("action: state across pushes, and edge cases", () => {
