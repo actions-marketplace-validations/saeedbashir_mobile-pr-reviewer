@@ -2962,6 +2962,14 @@ function groundingError(f, files) {
   }
   return null;
 }
+function ruleCheckError(f, files) {
+  if (f.rule_id !== "SW-RETAIN-CYCLE") return null;
+  const line = files.get(f.file)?.split("\n")[f.line_start - 1];
+  if (line === void 0 || line.includes("addObserver")) return null;
+  const brace = line.indexOf("{");
+  if (brace < 0 || !/^\{\s*\[\s*(weak|unowned)\s+self\s*[\],]/.test(line.slice(brace))) return null;
+  return `rule check: line ${f.line_start} opens a closure that captures [weak self] or [unowned self], which SW-RETAIN-CYCLE does not report`;
+}
 function ground(findings, files) {
   const out2 = { passed: [], failed: [], other: [] };
   for (const f of findings) {
@@ -22863,7 +22871,14 @@ ${retryMessage(g.failed)}`);
       g = g2;
     }
   }
-  return { passed, other, dropped: g.failed };
+  const dropped = [...g.failed];
+  const kept = [];
+  for (const f of passed) {
+    const error62 = ruleCheckError(f, contents);
+    if (error62) dropped.push({ finding: f, error: error62 });
+    else kept.push(f);
+  }
+  return { passed: kept, other, dropped };
 }
 async function verify(log, c, findings, s) {
   const kept = [];

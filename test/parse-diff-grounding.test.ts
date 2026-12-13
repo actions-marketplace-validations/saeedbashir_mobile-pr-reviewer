@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseNameStatusZ, constructTouched, describeChange, fileChange, keepFinding, keepFindingRange } from "../src/diff.js";
-import { ground, groundingError, quotedLinesInFile, retryMessage } from "../src/grounding.js";
+import { ground, groundingError, quotedLinesInFile, retryMessage, ruleCheckError } from "../src/grounding.js";
 import { ParsedFile } from "../src/parse.js";
 import type { ModelFinding } from "../src/schema.js";
 
@@ -325,5 +325,45 @@ describe("git diff --name-status -z", () => {
       { status: "C100", oldPath: "a.ts", path: "b.ts" },
       { status: "A", oldPath: "App/Añadido.swift", path: "App/Añadido.swift" },
     ]);
+  });
+});
+
+describe("rule checks after grounding", () => {
+  const code = [
+    "final class FeedModel {", // 1
+    "  init() {", // 2
+    "    token = NotificationCenter.default.addObserver(forName: .x, object: nil, queue: .main) { _ in self.refresh() }", // 3
+    "    poll = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in", // 4
+    "      self?.refresh()", // 5
+    "    }", // 6
+    "    NotificationCenter.default.addObserver(forName: .y, object: nil, queue: .main) { [weak self] _ in self?.refresh() }", // 7
+    "    item = Binding(get: { self.value }, set: { [weak self] v in self?.value = v })", // 8
+    "    monitor.pathUpdateHandler = { path in", // 9
+    "      DispatchQueue.main.async { [weak self] in self?.online = true }", // 10
+    "    }", // 11
+    "    cancellable = source.sink { [unowned self] v in self.value = v }", // 12
+    "  }", // 13
+    "}", // 14
+  ].join("\n");
+  const files = new Map([["Feed.swift", code]]);
+  const at = (line: number, rule_id: ModelFinding["rule_id"] = "SW-RETAIN-CYCLE"): ModelFinding => ({
+    rule_id, rule_detail: null, severity: "high", file: "Feed.swift", line_start: line, line_end: line,
+    detected_pattern: "p", evidence: "e", explanation: "e", suggested_fix: "s",
+  });
+
+  it("drops a retain-cycle finding anchored on a closure that captures self weakly or unowned", () => {
+    expect(ruleCheckError(at(4), files)).toMatch(/weak self/);
+    expect(ruleCheckError(at(12), files)).toMatch(/weak self/);
+  });
+
+  it("keeps the real cycle, a discarded observer token, a strong closure before a weak one, and nested weak captures", () => {
+    expect(ruleCheckError(at(3), files)).toBeNull();
+    expect(ruleCheckError(at(7), files)).toBeNull(); // clause 8
+    expect(ruleCheckError(at(8), files)).toBeNull();
+    expect(ruleCheckError(at(9), files)).toBeNull(); // clause 7, anchored on the outer closure
+  });
+
+  it("applies only to SW-RETAIN-CYCLE", () => {
+    expect(ruleCheckError(at(4, "RN-ASYNC-RACE"), files)).toBeNull();
   });
 });

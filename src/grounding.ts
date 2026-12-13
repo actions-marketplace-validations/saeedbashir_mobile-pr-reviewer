@@ -62,6 +62,28 @@ export function groundingError(f: ModelFinding, files: ReadonlyMap<string, strin
   return null;
 }
 
+/**
+ * Rule checks that code can make after grounding. A finding that fails one is
+ * dropped without a retry, so the model cannot move it to another line.
+ *
+ * SW-RETAIN-CYCLE: the rule anchors a finding on the line where the closure
+ * starts, and never reports a closure whose outermost capture list is
+ * `[weak self]` or `[unowned self]`. So when the first closure opening on the
+ * anchored line captures self weakly, the finding contradicts the rule, as when
+ * a weak-self timer is reported because a different capture keeps deinit from
+ * running. Observer lines are left alone (clause 8: a discarded token is
+ * reported even with [weak self]), and only the first `{` on the line counts,
+ * so a strong closure before a weak one keeps the finding.
+ */
+export function ruleCheckError(f: ModelFinding, files: ReadonlyMap<string, string>): string | null {
+  if (f.rule_id !== "SW-RETAIN-CYCLE") return null;
+  const line = files.get(f.file)?.split("\n")[f.line_start - 1];
+  if (line === undefined || line.includes("addObserver")) return null;
+  const brace = line.indexOf("{");
+  if (brace < 0 || !/^\{\s*\[\s*(weak|unowned)\s+self\s*[\],]/.test(line.slice(brace))) return null;
+  return `rule check: line ${f.line_start} opens a closure that captures [weak self] or [unowned self], which SW-RETAIN-CYCLE does not report`;
+}
+
 export interface Grounded {
   passed: ModelFinding[];
   failed: { finding: ModelFinding; error: string }[];
