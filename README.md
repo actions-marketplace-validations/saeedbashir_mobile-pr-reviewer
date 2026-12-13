@@ -69,7 +69,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: saeedbashir/mobile-pr-reviewer@v0.2.0
+      - uses: saeedbashir/mobile-pr-reviewer@v0.2.1
         with:
           rules: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE,RN-EFFECT-CLEANUP,RN-ASYNC-RACE
         env:
