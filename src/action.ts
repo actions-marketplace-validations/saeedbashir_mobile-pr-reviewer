@@ -304,6 +304,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
           reviewedInFull = new Set();
           for (const f of files) pending.add(f.path);
         } else {
+          // The reason (the CLI's own message, such as an expired token) goes to the job log only.
+          log(`review failed: ${String(outcome.reason ?? outcome.failure).slice(0, 400)}`);
           return neutral(`The review could not complete (${outcome.failure}). Nothing was posted; the check is neutral and does not block merging.`);
         }
       } else {

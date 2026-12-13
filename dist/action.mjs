@@ -23209,6 +23209,7 @@ async function runAction(deps) {
           reviewedInFull = /* @__PURE__ */ new Set();
           for (const f of files) pending.add(f.path);
         } else {
+          log(`review failed: ${String(outcome.reason ?? outcome.failure).slice(0, 400)}`);
           return neutral(`The review could not complete (${outcome.failure}). Nothing was posted; the check is neutral and does not block merging.`);
         }
       } else {
