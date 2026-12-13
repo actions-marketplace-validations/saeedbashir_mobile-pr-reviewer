@@ -68,7 +68,7 @@ The rules were changed after seeing these windows, so they cannot be the publish
 
 ## Maintainer notes
 
-- CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
+- CLI 2.1.259 did not know the price of `claude-sonnet-5-5`; 2.1.341 does. Cost is still computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
 - The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work, so `max_run_tokens` is the real limit. The evaluation harness has its own, `--max-run-tokens` (2 million by default).
 - Both limits are checked before a call starts, so one review can overshoot by the calls already running.
 - **RN-SECRET-STORAGE is not ready.** It trusts code comments such as `// restricted`, counts any MMKV `encryptionKey` as secure even a hard-coded one, and may flag non-credentials by name (push tokens, `nextPageToken`). It needs rewriting to judge keys by their shape (`pk_` against `sk_`) before it gets a test set.
