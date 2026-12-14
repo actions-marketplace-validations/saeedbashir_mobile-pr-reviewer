@@ -166,6 +166,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     // Default from the decision rule on the development set (README); change with `config`.
     const config = input(env, "config", "B1");
     if (!isConfigId(config)) return neutral(`Invalid input: config "${config}" is not one of B0, B1, C1, B1V, C2, C3.`);
+    // The context check is an experiment for the evaluation only (docs/adr/0012-context-check.md):
+    // it would send other files of the repository, which the README does not say.
+    if (config === "B1X") return neutral("Invalid input: config B1X is an evaluation experiment and is not available in the Action.");
     const minSeverity = input(env, "min_severity", "low");
     if (minSeverity !== "low" && minSeverity !== "medium" && minSeverity !== "high") {
       return neutral(`Invalid input: min_severity "${minSeverity}" must be low, medium or high.`);
